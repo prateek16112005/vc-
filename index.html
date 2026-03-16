@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VehicleCare SOP Print Hub</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;font-size:13px;color:#1a1a1a;background:#ddd;line-height:1.55}
+
+.toolbar{background:#1a2a5e;color:#fff;padding:0;position:sticky;top:0;z-index:200;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.toolbar-top{display:flex;align-items:center;justify-content:space-between;padding:12px 24px}
+.toolbar-top h2{font-size:15px;font-weight:700}
+.toolbar-top p{font-size:11px;color:#00c2ff;margin-top:2px}
+.toolbar-tabs{display:flex;overflow-x:auto;padding:0 16px;gap:2px;border-top:1px solid rgba(255,255,255,.1)}
+.tab-btn{padding:10px 14px;font-size:11px;font-weight:600;border:none;background:none;color:#aaa;cursor:pointer;white-space:nowrap;border-bottom:3px solid transparent;transition:all .2s}
+.tab-btn:hover{color:#fff}
+.tab-btn.active{color:#00c2ff;border-bottom-color:#00c2ff}
+.print-bar{background:#1a2a5e;border-top:2px solid #00c2ff;padding:10px 24px;display:flex;align-items:center;justify-content:space-between}
+.print-bar span{font-size:12px;font-weight:600;color:#fff}
+.print-bar-btns{display:flex;gap:8px}
+.pbtn{padding:7px 16px;border:none;border-radius:5px;font-size:12px;font-weight:700;cursor:pointer}
+.pbtn-main{background:#00c2ff;color:#1a2a5e}
+.pbtn-sec{background:rgba(255,255,255,.15);color:#fff}
+.pbtn:hover{opacity:.85}
+
+.view{display:none}.view.active{display:block}
+.pages-wrap{padding:24px;display:flex;flex-direction:column;gap:24px;align-items:center}
+
+/* A4 PAGE */
+.page{background:#fff;width:210mm;min-height:297mm;padding:14mm 16mm 20mm 16mm;box-shadow:0 2px 16px rgba(0,0,0,.18);position:relative}
+
+/* COVER */
+.cover{display:flex;flex-direction:column;justify-content:space-between;min-height:267mm}
+.cover-top{text-align:center;padding-top:40px}
+.vc-logo-wrap{display:inline-block;margin-bottom:20px}
+.vc-logo-box{background:#1a2a5e;border-radius:18px;padding:14px 22px;display:inline-flex;align-items:center;gap:8px}
+.vc-logo-icon{width:38px;height:38px;background:#00c2ff;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.vc-logo-icon svg{width:22px;height:22px;fill:#1a2a5e}
+.vc-logo-text{display:flex;flex-direction:column;align-items:flex-start}
+.vc-logo-name{font-size:22px;font-weight:900;color:#fff;letter-spacing:-.5px;line-height:1}
+.vc-logo-tag{font-size:9px;color:#00c2ff;letter-spacing:2px;text-transform:uppercase;margin-top:2px}
+.cover h1{font-size:32px;font-weight:900;color:#1a2a5e;letter-spacing:-1px;margin-top:24px}
+.cover h2{font-size:15px;font-weight:400;color:#666;margin-top:6px}
+.cover-bar{width:60px;height:5px;background:#00c2ff;border-radius:3px;margin:24px auto}
+.cover-modules{margin:0 auto;max-width:380px}
+.cover-modules h3{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#999;margin-bottom:12px;text-align:center}
+.cm-item{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid #f0f0f0;font-size:13px;color:#1a2a5e}
+.cm-num{width:24px;height:24px;background:#1a2a5e;color:#fff;border-radius:50%;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.cover-meta{display:flex;justify-content:space-between;align-items:center;border-top:2px solid #00c2ff;padding-top:14px;font-size:11px;color:#888}
+.cover-meta strong{color:#1a2a5e}
+.cover-website{font-size:12px;color:#1a2a5e;font-weight:700;text-decoration:none}
+
+/* MODULE HEADER */
+.mod-hdr{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #00c2ff;padding-bottom:10px;margin-bottom:16px}
+.mod-hdr-l .mtag{font-size:9px;letter-spacing:2.5px;text-transform:uppercase;color:#1a2a5e;font-weight:800;margin-bottom:3px;background:#e8f4ff;padding:2px 8px;border-radius:3px;display:inline-block}
+.mod-hdr-l h1{font-size:20px;font-weight:900;color:#1a2a5e;margin-top:4px}
+.mod-hdr-l p{font-size:11px;color:#666;margin-top:3px}
+.mod-hdr-r{text-align:right;font-size:10px;color:#aaa;line-height:1.7}
+.mod-hdr-r .vc-small{font-weight:800;color:#1a2a5e;font-size:12px}
+.mod-hdr-r .vc-url{font-size:10px;color:#00c2ff;font-weight:600}
+
+/* FOOTER */
+.pfooter{position:absolute;bottom:10mm;left:16mm;right:16mm;border-top:1px solid #e0e0e0;padding-top:6px;display:flex;justify-content:space-between;align-items:center;font-size:9px;color:#bbb}
+.pfooter .fc{color:#1a2a5e;font-weight:800}
+.pfooter .fu{color:#00c2ff;font-weight:600}
+
+/* CONTENT */
+.sec-title{font-size:11px;font-weight:800;color:#1a2a5e;margin:14px 0 8px;padding-left:8px;border-left:3px solid #00c2ff;text-transform:uppercase;letter-spacing:.5px}
+.steps{display:flex;flex-direction:column;gap:7px;margin-bottom:10px}
+.step{display:flex;gap:10px;align-items:flex-start}
+.sn{width:22px;height:22px;border-radius:50%;background:#1a2a5e;color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.sn.o{background:#00c2ff;color:#1a2a5e}.sn.g{background:#1a7a4a}.sn.r{background:#c62828}
+.sb h4{font-size:12px;font-weight:700;color:#1a2a5e;margin-bottom:1px}
+.sb p{font-size:11px;color:#555;line-height:1.5}
+.tag{display:inline-block;padding:1px 7px;border-radius:10px;font-size:9px;font-weight:700;margin-left:4px;vertical-align:middle}
+.tsa{background:#e8f4ff;color:#1a2a5e}.tac{background:#fce4ec;color:#880e4f}.twm{background:#f3e5f5;color:#6a1b9a}
+.tfi{background:#e8f5e9;color:#1b5e20}.tcro{background:#fff3e0;color:#e65100}.tsg{background:#f5f5f5;color:#424242;border:1px solid #ddd}
+.alert{border-radius:6px;padding:8px 12px;margin-bottom:10px;font-size:11px;line-height:1.5;display:flex;gap:8px}
+.ai{background:#e8f4ff;border-left:3px solid #1a2a5e}.aw{background:#fff8e1;border-left:3px solid #f0a500}
+.as{background:#e8f5e9;border-left:3px solid #1a7a4a}.ad{background:#ffebee;border-left:3px solid #c62828}
+.alert strong{font-weight:700}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:10px}
+.card{border:1px solid #dde8f5;border-radius:8px;padding:12px 14px;margin-bottom:10px;background:#fafcff}
+.ct{font-size:12px;font-weight:700;color:#1a2a5e;margin-bottom:8px;border-bottom:1px solid #e8f0fa;padding-bottom:6px}
+.doc-table{width:100%;border-collapse:collapse;font-size:10px;margin-top:6px}
+.doc-table th{background:#1a2a5e;color:#fff;padding:6px 8px;text-align:left;font-weight:700}
+.doc-table td{padding:5px 8px;border-bottom:1px solid #eef2f8;vertical-align:top}
+.doc-table tr:nth-child(even) td{background:#f5f8ff}
+.role-row{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #eef2f8;font-size:11px}
+.role-row:last-child{border-bottom:none}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.metric{border:1px solid #dde8f5;border-radius:8px;padding:10px;text-align:center;background:#fafcff}
+.mv{font-size:20px;font-weight:900;color:#1a2a5e}
+.ml{font-size:10px;color:#777;margin-top:2px;line-height:1.3}
+.journey{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px;align-items:center}
+.js{padding:5px 10px;border-radius:5px;font-size:10px;font-weight:700;color:#fff;background:#1a2a5e}
+.js.o{background:#00c2ff;color:#1a2a5e}.js.g{background:#1a7a4a}.js.b{background:#1565c0}
+.ja{font-size:11px;color:#bbb}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+.chip{background:#eef4fb;padding:4px 9px;border-radius:5px;font-size:10px;font-weight:600;color:#1a2a5e}
+.chip.g{background:#e8f5e9;color:#1b5e20}.chip.r{background:#ffebee;color:#c62828}
+
+@media print{
+  @page{size:A4 portrait;margin:0}
+  body{background:#fff}
+  .toolbar,.print-bar{display:none!important}
+  .view{display:block!important}
+  #view-all .pages-wrap{padding:0;gap:0}
+  #view-all .page{box-shadow:none;page-break-after:always;break-after:page;margin:0;width:100%}
+  #view-all .page:last-child{page-break-after:avoid;break-after:avoid}
+  .mod-page{box-shadow:none;page-break-after:always;break-after:page;margin:0;width:100%}
+}
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="toolbar-top">
+    <div>
+      <h2>VehicleCare · SOP Print Hub</h2>
+      <p>www.vehiclecare.in · Select a module tab, then print as PDF</p>
+    </div>
+  </div>
+  <div class="toolbar-tabs">
+    <button class="tab-btn active" onclick="switchView('all',this)">📄 Consolidated (All Modules)</button>
+    <button class="tab-btn" onclick="switchView('m1',this)">M1 · Overview</button>
+    <button class="tab-btn" onclick="switchView('m2',this)">M2 · Opening</button>
+    <button class="tab-btn" onclick="switchView('m3',this)">M3 · Reception</button>
+    <button class="tab-btn" onclick="switchView('m4',this)">M4 · Job Card</button>
+    <button class="tab-btn" onclick="switchView('m5',this)">M5 · Repair</button>
+    <button class="tab-btn" onclick="switchView('m6',this)">M6 · Delivery</button>
+    <button class="tab-btn" onclick="switchView('m7',this)">M7 · Accidental</button>
+    <button class="tab-btn" onclick="switchView('m8',this)">M8 · Closing</button>
+    <button class="tab-btn" onclick="switchView('m9',this)">M9 · Documents</button>
+  </div>
+</div>
+
+<div class="print-bar">
+  <span id="print-label">Printing: Consolidated — All Modules (Cover + 9 pages)</span>
+  <div class="print-bar-btns">
+    <button class="pbtn pbtn-sec" onclick="showHelp()">ℹ️ How to save as PDF</button>
+    <button class="pbtn pbtn-main" onclick="window.print()">🖨 Print / Save as PDF</button>
+  </div>
+</div>
+
+<div id="view-all" class="view active">
+<div class="pages-wrap">
+
+<!-- ══════════════ COVER ══════════════ -->
+<div class="page">
+  <div class="cover">
+    <div class="cover-top">
+      <div class="vc-logo-wrap">
+        <div class="vc-logo-box">
+          <div class="vc-logo-icon">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/><path d="M5 15l2-6h10l2 6H5zm2.5-1.5h9l-1-3h-7l-1 3z"/></svg>
+          </div>
+          <div class="vc-logo-text">
+            <span class="vc-logo-name">VehicleCare</span>
+            <span class="vc-logo-tag">Any Car. Any Time.</span>
+          </div>
+        </div>
+      </div>
+      <h1>Standard Operating Procedures</h1>
+      <h2>Franchise Workshop Operations Manual</h2>
+      <div class="cover-bar"></div>
+      <div class="cover-modules">
+        <h3>Contents — 8 Modules</h3>
+        <div class="cm-item"><span class="cm-num">1</span>Workshop Overview &amp; Key Roles</div>
+        <div class="cm-item"><span class="cm-num">2</span>Daily Workshop Opening</div>
+        <div class="cm-item"><span class="cm-num">3</span>Customer Reception &amp; Greeting</div>
+        <div class="cm-item"><span class="cm-num">4</span>Job Card Opening</div>
+        <div class="cm-item"><span class="cm-num">5</span>Repair, Final Inspection &amp; Washing</div>
+        <div class="cm-item"><span class="cm-num">6</span>Customer Billing &amp; Vehicle Delivery</div>
+        <div class="cm-item"><span class="cm-num">7</span>Accidental Repair Process</div>
+        <div class="cm-item"><span class="cm-num">8</span>Daily Workshop Closing</div>
+      </div>
+    </div>
+    <div class="cover-meta">
+      <div><strong>VehicleCare</strong><br>Franchise Operations</div>
+      <div style="text-align:center"><strong>Version 1.0 · 2024</strong><br><a class="cover-website">www.vehiclecare.in</a></div>
+      <div style="text-align:right">Confidential<br>For Internal Use Only</div>
+    </div>
+  </div>
+  <div class="pfooter"><span><span class="fc">VehicleCare</span> · Franchise SOP v1.0 · 2024</span><span class="fu">www.vehiclecare.in</span></div>
+</div>
+
+<!-- ══════════════ M1 OVERVIEW ══════════════ -->
+<div class="page">
+  <div class="mod-hdr">
+    <div class="mod-hdr-l"><div class="mtag">Module 01</div><h1>Workshop Overview &amp; Key Roles</h1><p>Who does what and the complete vehicle journey through your workshop.</p></div>
+    <div class="mod-hdr-r"><span class="vc-small">VehicleCare SOP</span><br>Version 1.0 · 2024<br><span class="vc-url">www.vehiclecare.in</span></div>
+  </div>
+  <div class="metrics">
+    <div class="metric"><div class="mv">0%</div><div class="ml">Target invoicing errors</div></div>
+    <div class="metric"><div class="mv">5 min</div><div class="ml">Max wait before SA attends customer</div></div>
+    <div class="metric"><div class="mv">100%</div><div class="ml">Vehicles to undergo final inspection</div></div>
+    <div class="metric"><div class="mv">30 min</div><div class="ml">Early start: opening &amp; closing teams</div></div>
+  </div>
+  <div class="sec-title">Key Roles</div>
+  <div class="card">
+    <div class="role-row"><span class="tag tcro" style="min-width:68px;text-align:center">CRO</span><span><strong>Customer Relations Officer</strong> — Greets customers at the gate, escorts to SA, ensures comfort throughout the visit.</span></div>
+    <div class="role-row"><span class="tag tsa" style="min-width:68px;text-align:center">SA</span><span><strong>Service Advisor</strong> — Opens job cards, provides estimates, explains work done, manages all customer communication.</span></div>
+    <div class="role-row"><span class="tag twm" style="min-width:68px;text-align:center">WM / FS</span><span><strong>Works / Floor Manager</strong> — Supervises repair work, approves job card closure, handles customer escalations.</span></div>
+    <div class="role-row"><span class="tag tfi" style="min-width:68px;text-align:center">FI</span><span><strong>Final Inspector</strong> — Road tests vehicles, performs pre-delivery inspection, authorises vehicle for washing.</span></div>
+    <div class="role-row"><span class="tag tac" style="min-width:68px;text-align:center">Accountant</span><span><strong>Accountant</strong> — Handles invoicing, payment collection, insurance follow-ups, and system entries.</span></div>
+    <div class="role-row"><span class="tag tsg" style="min-width:68px;text-align:center">Security</span><span><strong>Security Guard</strong> — Manages vehicle entry/exit, maintains road test register, checks gate passes at exit.</span></div>
+  </div>
+  <div class="sec-title">The Vehicle Journey</div>
+  <div class="journey">
+    <div class="js">1. Arrives</div><div class="ja">→</div><div class="js">2. CRO Greets</div><div class="ja">→</div><div class="js">3. SA Attends</div><div class="ja">→</div>
+    <div class="js o">4. Inspection</div><div class="ja">→</div><div class="js o">5. Estimate</div><div class="ja">→</div><div class="js o">6. Approval</div><div class="ja">→</div>
+    <div class="js g">7. Repair</div><div class="ja">→</div><div class="js g">8. Final Inspect</div><div class="ja">→</div><div class="js g">9. Washing</div><div class="ja">→</div>
+    <div class="js b">10. Billing</div><div class="ja">→</div><div class="js b">11. Explain Work</div><div class="ja">→</div><div class="js b">12. Release</div>
+  </div>
+  <div class="sec-title">Quality Code — How It Works</div>
+  <div class="alert ai"><div>At job card opening the customer receives a <strong>5–6 digit Quality Code by SMS</strong>. At billing: if <strong>satisfied</strong> → customer shares the code with Accountant → proceed to invoice. If <strong>not satisfied</strong> → customer withholds code → auto SMS alert to Works Manager → WM resolves concern before billing.</div></div>
+  <div class="sec-title">Service Management Board — Live Vehicle Stages</div>
+  <div class="chips"><div class="chip">Waiting for Cost Estimation</div><div class="chip">Waiting for Service</div><div class="chip">In Service</div><div class="chip">Waiting for Approval</div><div class="chip">Waiting for Parts</div><div class="chip">Final Inspection</div><div class="chip">Parts Entry</div><div class="chip">Washing</div><div class="chip">Proforma Invoice</div><div class="chip g">Waiting for Delivery</div></div>
+  <div class="pfooter"><span><span class="fc">VehicleCare SOP</span> · Module 01 · Workshop Overview &amp; Key Roles</span><span class="fu">www.vehiclecare.in</span></div>
+</div>
+
+<!-- ══════════════ M2 OPENING ══════════════ -->
+<div class="page">
+  <div class="mod-hdr">
+    <div class="mod-hdr-l"><div class="mtag">Module 02</div><h1>Daily Workshop Opening</h1><p>Follow this sequence every morning without skipping any step.</p></div>
+    <div class="mod-hdr-r"><span class="vc-small">VehicleCare SOP</span><br>Version 1.0 · 2024<br><span class="vc-url">www.vehiclecare.in</span></div>
+  </div>
+  <div class="alert aw"><div><strong>Important:</strong> The previous day's closing team IS the next day's opening team. Arrive <strong>30 minutes before opening time</strong> every day.</div></div>
+  <div class="sec-title">Opening Sequence</div>
+  <div class="steps">
+    <div class="step"><div class="sn">1</div><div class="sb"><h4>Arrive 30 minutes early <span class="tag tsg">Security</span> <span class="tag twm">WM</span></h4><p>Security guard carries all keys. Jointly inspect all lock seals with the opening team. Hand keys to the Workshop Opening Team.</p></div></div>
+    <div class="step"><div class="sn">2</div><div class="sb"><h4>Inspect the shutter lock seal <span class="tag tsg">Security + Opening Team</span></h4><p><strong>Tampered:</strong> Do NOT enter. Call WM and BM immediately. Log in Workshop Log Book. Follow Emergency Procedure.<br><strong>Intact:</strong> Open lock, tear seal, dispose properly.</p></div></div>
+    <div class="step"><div class="sn">3</div><div class="sb"><h4>Open all areas and secure keys <span class="tag tsg">Opening Team</span></h4><p>Open Shopfloor, Spare Parts Store, and Front Office. Place all keys in Key Box. Update Key Register per Key Management Checklist.</p></div></div>
+    <div class="step"><div class="sn o">4</div><div class="sb"><h4>Record utility meter readings <span class="tag tsg">Opening Team</span></h4><p>Note Electricity, Water, and Diesel meter readings in the Power &amp; Water Consumption Register before starting any work.</p></div></div>
+    <div class="step"><div class="sn">5</div><div class="sb"><h4>Conduct daily opening checks <span class="tag tsg">Opening Team</span></h4><p>Run through Workshop Opening Checklist for Spares, Shopfloor, Front Office, and Accounts. Any asset discrepancy → log in Workshop Log Book, inform WM, BM, and Head Operations.</p></div></div>
+    <div class="step"><div class="sn g">6</div><div class="sb"><h4>Housekeeping <span class="tag tsg">Housekeeping Staff</span></h4><p>Sweep &amp; swab Shopfloor, Customer Lounge, and Parking Area 15 mins before opening. Refill tea/coffee machine and water dispenser. Display newspapers. Check TV. Clean washrooms and replenish soap/napkins. Arrange brochures and files neatly.</p></div></div>
+    <div class="step"><div class="sn g">7</div><div class="sb"><h4>Attendance Register <span class="tag twm">WM</span></h4><p>Keep register open for 1 hour from opening for employee sign-in. Close and store safely after 1 hour. Validate daily.</p></div></div>
+  </div>
+  <div class="alert as"><div><strong>Reminder:</strong> Workshop operation timings must be displayed prominently at the entrance where all customers can clearly see them.</div></div>
+  <div class="sec-title">Opening Team Composition</div>
+  <div class="chips"><div class="chip">Spare Parts Person (Stores)</div><div class="chip">Shopfloor Person</div><div class="chip">Front Office Person (Accounts)</div></div>
+  <div class="pfooter"><span><span class="fc">VehicleCare SOP</span> · Module 02 · Daily Workshop Opening</span><span class="fu">www.vehiclecare.in</span></div>
+</div>
+
+<!-- ══════════════ M3 RECEPTION ══════════════ -->
+<div class="page">
+  <div class="mod-hdr">
+    <div class="mod-hdr-l"><div class="mtag">Module 03</div><h1>Customer Reception &amp; Greeting</h1><p>Every customer must feel welcomed within seconds of arrival.</p></div>
+    <div class="mod-hdr-r"><span class="vc-small">VehicleCare SOP</span><br>Version 1.0 · 2024<br><span class="vc-url">www.vehiclecare.in</span></div>
+  </div>
+  <div class="alert ai"><div><strong>Golden Rule:</strong> A Service Advisor must attend every customer within <strong>5 minutes</strong> of arrival. The CRO is responsible for ensuring this happens every single time.</div></div>
+  <div class="grid2">
+    <div>
+      <div class="sec-title">Appointment Customers</div>
+      <div class="steps">
+        <div class="step"><div class="sn">1</div><div class="sb"><h4>CRO at parking bays at walk-in time <span class="tag tcro">CRO</span></h4><p>Check Appointment Board (system printout from previous evening). Greet customer by last name per Standard Meet &amp; Greet Script.</p></div></div>
+        <div class="step"><div class="sn">2</div><div class="sb"><h4>Guide to pre-assigned parking bay <span class="tag tcro">CRO</span></h4><p>Bay number is on the Appointment Board. Place seat cover and steering cover. Give customer a VehicleCare branded bag for valuables.</p></div></div>
+        <div class="step"><div class="sn">3</div><div class="sb"><h4>Log vehicle in <span class="tag tcro">CRO</span></h4><p>Record Vehicle No., In-Time, and In-KM in Vehicle In-Out Register.</p></div></div>
+        <div class="step"><div class="sn o">4</div><div class="sb"><h4>Inform SA immediately <span class="tag tcro">CRO</span></h4><p>SA meets customer within 5 mins. Assign same SA as previous visit. If SA busy → escort to lounge, offer tea/coffee, update every 5 mins.</p></div></div>
+      </div>
+    </div>
+    <div>
+      <div class="sec-title">Walk-in Customers</div>
+      <div class="steps">
+        <div class="step"><div class="sn">1</div><div class="sb"><h4>CRO steps out immediately <span class="tag tcro">CRO</span></h4><p>Go to parking bays as soon as customer arrives. Greet: <em>"Welcome Sir/Madam"</em> with salute at main gate.</p></div></div>
+        <div class="step"><div class="sn">2</div><div class="sb"><h4>Follow Meet &amp; Greet Script <span class="tag tcro">CRO</span></h4><p>Hand over VehicleCare business card. Place seat cover and steering cover. Give branded bag for valuables.</p></div></div>
+        <div class="step"><div class="sn">3</div><div class="sb"><h4>Log vehicle in <span class="tag tcro">CRO</span></h4><p>Record Vehicle No., In-Time, and In-KM in Vehicle In-Out Register.</p></div></div>
+        <div class="step"><div class="sn o">4</div><div class="sb"><h4>Introduce SA to customer <span class="tag tcro">CRO</span></h4><p>Inform SA about arrival. If SA unavailable → guide to lounge, serve tea/coffee. Ensure SA meets customer within 5 mins.</p></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="sec-title">CRO Quick Reference Checklist</div>
+  <div class="chips"><div class="chip">Greet at main gate</div><div class="chip">Place seat &amp; steering covers</div><div class="chip">Hand VehicleCare branded bag</div><div class="chip">Guide to parking bay</div><div class="chip">Log Vehicle In-Out Register</div><div class="chip">Inform SA within 1 min</div><div class="chip">Escort to lounge if SA busy</div><div class="chip">Offer tea/coffee</div><div class="chip">Update customer every 5 mins</div><div class="chip">Give VehicleCare business card</div></div>
+  <div class="pfooter"><span><span class="fc">VehicleCare SOP</span> · Module 03 · Customer Reception &amp; Greeting</span><span class="fu">www.vehiclecare.in</span></div>
+</div>
+
+<!-- ══════════════ M4 JOB CARD ══════════════ -->
+<div class="page">
+  <div class="mod-hdr">
+    <div class="mod-hdr-l"><div class="mtag">Module 04</div><h1>Job Card Opening</h1><p>The VDR is the foundation of every service. Fill it accurately — every time.</p></div>
+    <div class="mod-hdr-r"><span class="vc-small">VehicleCare SOP</span><br>Version 1.0 · 2024<br><span class="vc-url">www.vehiclecare.in</span></div>
+  </div>
+  <div class="alert aw"><div><strong>Rule:</strong> Wear hand gloves before approaching the vehicle. Never start repair work without written customer approval on the cost estimate.</div></div>
+  <div class="sec-title">Job Card Opening — Step by Step <span class="tag tsa">SA Responsibility</span></div>
+  <div class="steps">
+    <div class="step"><div class="sn">1</div><div class="sb"><h4>Greet customer at vehicle</h4><p>Follow Standard Meet &amp; Greet Script. Walk with customer to their parked vehicle.</p></div></div>
+    <div class="step"><div class="sn">2</div><div class="sb"><h4>Perform vehicle inspection — fill VDR</h4><p>Wear hand gloves. Inspect each position on the VDR checklist. Note customer remarks in the customer remark column. Update In-Time on VDR.</p></div></div>
+    <div class="step"><div class="sn">3</div><div class="sb"><h4>Road Test — mandatory if vehicle run &gt;30,000 km <span class="tag tfi">FI</span></h4><p>SA hands VDR to Final Inspector. Security logs exit in Road Test Register. FI completes VDR checkpoints, notes findings, returns with Out-Time and signature.</p></div></div>
+    <div class="step"><div class="sn">4</div><div class="sb"><h4>Underbody inspection (if required) <span class="tag tsa">SA</span> <span class="tag tfi">FI</span></h4><p>Send vehicle for underbody wash first. Take to inspection lift. Capture all findings in VDR. Fill Out-Time with signature.</p></div></div>
+    <div class="step"><div class="sn o">5</div><div class="sb"><h4>Open Job Card in the system</h4><p>Escort customer to SA workstation. Open job card in the VehicleCare system per SA Manual. Capture ALL jobs: (a) Customer-reported complaints, (b) Inspection-identified issues, (c) Pending jobs from previous visit, (d) Scheduled maintenance due, (e) Value-added services (VAS), (f) Minor denting/painting.</p></div></div>
+    <div class="step"><div class="sn o">6</div><div class="sb"><h4>Provide Cost + Time Estimate to customer</h4><p><strong>Cost:</strong> Labour + parts + consumables + taxes. <strong>Time:</strong> Check spare parts + bay + technician availability. Add 10–15% time buffer. Confirm delivery date and time on VDR with signature.</p></div></div>
+    <div class="step"><div class="sn g">7</div><div class="sb"><h4>Get customer approval — sign job estimate</h4><p>Print 2 copies. Customer signs their copy. Attach shopfloor copy to VDR. Automated SMS with cost/time estimate sent to customer.</p></div></div>
+    <div class="step"><div class="sn g">8</div><div class="sb"><h4>Inform customer about Quality Code SMS</h4><p>Tell customer: <em>"You'll receive a Quality Code by SMS. Share it at billing if you are satisfied. Withhold it if not — we'll resolve your concern first."</em></p></div></div>
+  </div>
+  <div class="alert ad"><div><strong>If customer does not approve the estimate:</strong> Record reason on VDR. Process zero-billing proforma and final invoice. Generate gate pass. Release vehicle.</div></div>
+  <div class="pfooter"><span><span class="fc">VehicleCare SOP</span> · Module 04 · Job Card Opening</span><span class="fu">www.vehiclecare.in</span></div>
+</div>
+
+<!-- ══════════════ M5 REPAIR ══════════════ -->
+<div class="page">
+  <div class="mod-hdr">
+    <div class="mod-hdr-l"><div class="mtag">Module 05</div><h1>Repair, Final Inspection &amp; Washing</h1><p>Every vehicle must pass Final Inspection before washing — no exceptions.</p></div>
+    <div class="mod-hdr-r"><span class="vc-small">VehicleCare SOP</span><br>Version 1.0 · 2024<br><span class="vc-url">www.vehiclecare.in</span></div>
+  </div>
+  <div class="grid2">
+    <div>
+      <div class="sec-title">Repair &amp; Job Card Closure</div>
+      <div class="steps">
+        <div class="step"><div class="sn">1</div><div class="sb"><h4>Vehicle to Floor Supervisor <span class="tag twm">FS</span></h4><p>All jobs on VDR must be completed before handing over for inspection.</p></div></div>
+        <div class="step"><div class="sn">2</div><div class="sb"><h4>Spare parts entry in system <span class="tag tsg">Spare Parts</span></h4><p>Enter parts via barcode machine per VehicleCare SCM Manual. Sign off VDR. Hand VDR + Estimate to SA.</p></div></div>
+        <div class="step"><div class="sn">3</div><div class="sb"><h4>Labour entry in system <span class="tag tsa">SA</span></h4><p>Enter labour details per Estimate and Labour Tracking Sheet as per VehicleCare SA Manual.</p></div></div>
+        <div class="step"><div class="sn o">4</div><div class="sb"><h4>Prepare Proforma Invoice <span class="tag tsa">SA</span></h4><p>Submit to WM with: VDR, Estimate, MRN, Labour Tracking Sheet, OSL Acknowledgement (if applicable).</p></div></div>
+        <div class="step"><div class="sn o">5</div><div class="sb"><h4>Works Manager verification <span class="tag twm">WM</span></h4><p>Check against WM Checklist. Return to SA if errors found. Sign off and return all documents to SA.</p></div></div>
+      </div>
+    </div>
+    <div>
+      <div class="sec-title">Final Inspection <span class="tag tfi">FI</span></div>
+      <div class="steps">
+        <div class="step"><div class="sn">1</div><div class="sb"><h4>Technician signals completion</h4><p>Store replaced parts in vehicle's rear compartment. Update Service Management Board to "Final Inspection" with time.</p></div></div>
+        <div class="step"><div class="sn">2</div><div class="sb"><h4>Full inspection + road test</h4><p>Check ALL VDR items. Road test. Verify: Steering · Suspension · Brakes · AC · Pick-up · Transmission · Body Vibration · Engine Overheating · Clutch · Electricals</p></div></div>
+        <div class="step"><div class="sn g">3</div><div class="sb"><h4>Inspection PASSES</h4><p>Stick PDI OK Sticker (rear quarter glass) + VehicleCare Branding Sticker (rear windshield). Inform SA. Update Board to "Washing". Sign VDR. Hand to Washing Supervisor.</p></div></div>
+        <div class="step"><div class="sn r">4</div><div class="sb"><h4>Inspection FAILS</h4><p>Log in Quality Register with technician's signature. Return to same technician for rework. Update Board. Re-inspect after rework is complete.</p></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="sec-title">Vehicle Washing Sequence</div>
+  <div class="chips"><div class="chip">1. Remove seat &amp; steering covers</div><div class="chip">2. Check for valuables → hand to SA</div><div class="chip">3. Underbody wash on ramp</div><div class="chip">4. Remove mats, interior air clean</div><div class="chip">5. Body + mat + stepany wash</div><div class="chip">6. Mop, vacuum, pressurised air clean</div><div class="chip">7. Grease door, bonnet &amp; dicky hinges</div><div class="chip">8. VehicleCare paper mats + perfume</div><div class="chip g">9. SA washing quality audit (per VDR)</div><div class="chip r">Fail → rewash → SA re-inspects</div><div class="chip g">Pass → park in Ready Vehicles bay</div></div>
+  <div class="sec-title">OSL (Outsourcing) Approval Limits</div>
+  <div class="chips"><div class="chip">Up to ₹2,000 → Works Manager only</div><div class="chip">Up to ₹5,000 → WM + Business Manager</div><div class="chip">Above ₹10,000 → WM + BM + Service Planning Head</div></div>
+  <div class="pfooter"><span><span class="fc">VehicleCare SOP</span> · Module 05 · Repair, Final Inspection &amp; Washing</span><span class="fu">www.vehiclecare.in</span></div>
+</div>
+
+<!-- ══════════════ M6 DELIVERY ══════════════ -->
+<div class="page">
+  <div class="mod-hdr">
+    <div class="mod-hdr-l"><div class="mtag">Module 06</div><h1>Customer Billing &amp; Vehicle Delivery</h1><p>Bill accurately, explain clearly, and send every customer away satisfied.</p></div>
+    <div class="mod-hdr-r"><span class="vc-small">VehicleCare SOP</span><br>Version 1.0 · 2024<br><span class="vc-url">www.vehiclecare.in</span></div>
+  </div>
+  <div class="grid2">
+    <div>
+      <div class="sec-title">Billing Process</div>
+      <div class="steps">
+        <div class="step"><div class="sn">1</div><div class="sb"><h4>SA explains all charges <span class="tag tsa">SA</span></h4><p>Walk customer through every line: parts, consumables, and labour. Customer signs Proforma Invoice. SA hands all documents to Accountant.</p></div></div>
+        <div class="step"><div class="sn">2</div><div class="sb"><h4>Quality Code check <span class="tag tac">Accountant</span></h4><p><strong>Code given (satisfied):</strong> Enter in system, generate final invoice.<br><strong>Code not given:</strong> Invoice without code. Auto SMS to WM. WM resolves concern before delivery.</p></div></div>
+        <div class="step"><div class="sn">3</div><div class="sb"><h4>Verify Proforma Invoice <span class="tag tac">Accountant</span></h4><p>Check labour vs VDR/Estimate. Check spares vs MRN and Labour Tracking Sheet. Any error → return to SA for correction (with WM sign-off).</p></div></div>
+        <div class="step"><div class="sn g">4</div><div class="sb"><h4>Final Invoice + Payment <span class="tag tac">Accountant</span></h4><p>Customer signs Final Invoice. Collect payment (cash/card). Generate Payment Receipt. Sign and file all documents.</p></div></div>
+      </div>
+    </div>
+    <div>
+      <div class="sec-title">Work Explanation &amp; Delivery</div>
+      <div class="steps">
+        <div class="step"><div class="sn">1</div><div class="sb"><h4>Take customer to vehicle <span class="tag tsa">SA</span></h4><p>Walk to vehicle with Proforma Invoice. Summarise all issues listed on VDR.</p></div></div>
+        <div class="step"><div class="sn">2</div><div class="sb"><h4>Explain each repair <span class="tag tsa">SA</span></h4><p>Per VDR item: explain diagnosis and action taken. Show replaced parts in vehicle. Show quality checks done. If any job NOT done, explain why and note in system.</p></div></div>
+        <div class="step"><div class="sn">3</div><div class="sb"><h4>Next service reminder sticker <span class="tag tsa">SA</span></h4><p>Paste "Next Service Due" sticker on LHS of windscreen — must not obstruct driver visibility. Guide customer to Security Guard.</p></div></div>
+        <div class="step"><div class="sn g">4</div><div class="sb"><h4>Security releases vehicle <span class="tag tsg">Security</span></h4><p>Collect gate pass. Verify Accountant's signature. Check vehicle for leftover tools or parts. Release vehicle.</p></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="sec-title">Corporate &amp; Fleet Customers</div>
+  <div class="steps">
+    <div class="step"><div class="sn">1</div><div class="sb"><h4>Receive Work Order by email <span class="tag tsa">SA</span></h4><p>Check credit limit. Open VDR. Conduct road test and diagnosis as per Work Order instructions.</p></div></div>
+    <div class="step"><div class="sn">2</div><div class="sb"><h4>Email estimate, await written approval <span class="tag tsa">SA</span></h4><p>Do not start work until written approval is received from the corporate contact person.</p></div></div>
+    <div class="step"><div class="sn">3</div><div class="sb"><h4>Draft invoice → get approval → Final Invoice <span class="tag tsa">SA</span></h4><p>Collect customer signature, name, and mobile on Final Invoice. Store both copies on file.</p></div></div>
+    <div class="step"><div class="sn g">4</div><div class="sb"><h4>Send invoice and get acknowledgement <span class="tag tac">Accountant</span></h4><p>Send original invoice via email/courier. Get acknowledgement of receipt. Follow up for payment as per agreed timeline.</p></div></div>
+  </div>
+  <div class="pfooter"><span><span class="fc">VehicleCare SOP</span> · Module 06 · Customer Billing &amp; Vehicle Delivery</span><span class="fu">www.vehiclecare.in</span></div>
+</div>
+
+<!-- ══════════════ M7 ACCIDENTAL ══════════════ -->
+<div class="page">
+  <div class="mod-hdr">
+    <div class="mod-hdr-l"><div class="mtag">Module 07</div><h1>Accidental Repair Process</h1><p>Vehicles with accident damage follow a separate insurance-linked workflow.</p></div>
+    <div class="mod-hdr-r"><span class="vc-small">VehicleCare SOP</span><br>Version 1.0 · 2024<br><span class="vc-url">www.vehiclecare.in</span></div>
+  </div>
+  <div class="alert aw"><div><strong>First Check:</strong> Always verify a valid insurance policy before doing anything else. No valid insurance = treat as a standard cash repair job.</div></div>
+  <div class="sec-title">Cashless Insurance Claim Process <span class="tag tsa">SA</span> <span class="tag tac">Accountant</span></div>
+  <div class="steps">
+    <div class="step"><div class="sn">1</div><div class="sb"><h4>Verify insurance policy &amp; workshop tie-up</h4><p>Confirm insurance is valid and the VehicleCare workshop has a tie-up with the insurer. If no tie-up, inform the insurance company directly.</p></div></div>
+    <div class="step"><div class="sn">2</div><div class="sb"><h4>Collect accident details from customer</h4><p>Ask: <em>Where</em> did the accident occur? <em>When?</em> <em>Who was driving?</em> <em>How did it happen?</em> Document all answers carefully.</p></div></div>
+    <div class="step"><div class="sn">3</div><div class="sb"><h4>Intimate claim to the insurance call centre</h4><p>Provide accident description and incident date/time. Note the generated <strong>Claim Number</strong> on the physical job card and in the VehicleCare system.</p></div></div>
+    <div class="step"><div class="sn">4</div><div class="sb"><h4>Determine claim type and collect documents</h4><p><strong>Type 1:</strong> On-Damage Only. <strong>Type 2:</strong> On-Damage + Third Party. Collect all documents as per VehicleCare List of Documents checklist.</p></div></div>
+    <div class="step"><div class="sn o">5</div><div class="sb"><h4>Prepare cost estimate for surveyor</h4><p>Insurance company appoints surveyor. Surveyor inspects and approves estimate. Inform customer of their liability portion. Get verbal phone approval from customer.</p></div></div>
+    <div class="step"><div class="sn">6</div><div class="sb"><h4>Carry out repair work</h4><p>Hand vehicle to Floor Supervisor. Carry out all repairs per Module 05 (Vehicle Repair Process).</p></div></div>
+    <div class="step"><div class="sn">7</div><div class="sb"><h4>Get Delivery Order from surveyor</h4><p>On completion, photograph repaired vehicle and send draft invoice to surveyor. Surveyor may re-inspect. Surveyor issues <strong>Delivery Order</strong> confirming the insurance company's liability amount.</p></div></div>
+    <div class="step"><div class="sn g">8</div><div class="sb"><h4>Collect customer liability and release vehicle</h4><p>Collect customer's payment portion. Get customer signature on Satisfaction Voucher. Release vehicle. SA sends tax invoice to both customer and insurance company with all required documents.</p></div></div>
+    <div class="step"><div class="sn g">9</div><div class="sb"><h4>Follow up for insurance payment <span class="tag tac">Accountant</span></h4><p>Follow up with insurance company for full payment within the agreed timeline per the tie-up agreement.</p></div></div>
+  </div>
+  <div class="alert ai"><div><strong>Cash Claim?</strong> If the customer prefers to pay out of pocket, skip the surveyor process and follow the standard repair workflow (Modules 04–06).</div></div>
+  <div class="pfooter"><span><span class="fc">VehicleCare SOP</span> · Module 07 · Accidental Repair Process</span><span class="fu">www.vehiclecare.in</span></div>
+</div>
+
+<!-- ══════════════ M8 CLOSING ══════════════ -->
+<div class="page">
+  <div class="mod-hdr">
+    <div class="mod-hdr-l"><div class="mtag">Module 08</div><h1>Daily Workshop Closing</h1><p>A proper close ensures the workshop is secure and tomorrow starts smoothly.</p></div>
+    <div class="mod-hdr-r"><span class="vc-small">VehicleCare SOP</span><br>Version 1.0 · 2024<br><span class="vc-url">www.vehiclecare.in</span></div>
+  </div>
+  <div class="alert aw"><div><strong>Important:</strong> Start closing activities <strong>30 minutes before</strong> end of workshop hours. Nominate tomorrow's opening team before locking up.</div></div>
+  <div class="sec-title">Closing Sequence</div>
+  <div class="steps">
+    <div class="step"><div class="sn">1</div><div class="sb"><h4>Nominate next day's opening team <span class="tag twm">WM</span></h4><p>Today's closing team = tomorrow's opening team. Confirm names and communicate to all before end of day.</p></div></div>
+    <div class="step"><div class="sn">2</div><div class="sb"><h4>Update Vehicle Status Report <span class="tag tsa">SA</span></h4><p>List: (1) Job cards not yet opened, (2) Invoicing not yet done, (3) Invoiced but vehicle still in workshop. Send report to Accountant before closing accounts.</p></div></div>
+    <div class="step"><div class="sn">3</div><div class="sb"><h4>Accounts closing checks <span class="tag tac">Accountant</span></h4><p>Run through complete Accounts Closing Checklist. Ensure all invoices are posted and payments reconciled.</p></div></div>
+    <div class="step"><div class="sn">4</div><div class="sb"><h4>Housekeeping <span class="tag tsg">Housekeeping</span></h4><p>Clean the entire workshop per the VehicleCare Workshop Housekeeping Process before locking up.</p></div></div>
+    <div class="step"><div class="sn o">5</div><div class="sb"><h4>Workshop closing checks <span class="tag tsg">Closing Team</span></h4><p>Run through Workshop Closing Checklist for Spares, Shopfloor, and Front Office. Any deviation → inform WM/BM immediately and follow Emergency Procedure.</p></div></div>
+    <div class="step"><div class="sn o">6</div><div class="sb"><h4>Asset checks <span class="tag tsg">Closing Team</span></h4><p>Check all assets per daily Asset Checklist. Report any missing or damaged items immediately to WM.</p></div></div>
+    <div class="step"><div class="sn">7</div><div class="sb"><h4>Record utility meter readings <span class="tag tsg">Closing Team</span></h4><p>Note Electricity, Water, and Diesel meter readings in the Power &amp; Water Consumption Register.</p></div></div>
+    <div class="step"><div class="sn">8</div><div class="sb"><h4>Collect keys and update Key Register <span class="tag tsg">Closing Team</span></h4><p>Pick all keys from Key Box. Update Key Register per Key Management Checklist.</p></div></div>
+    <div class="step"><div class="sn r">9</div><div class="sb"><h4>Lock and seal all areas <span class="tag tsg">Closing Team</span></h4><p>Lock Spare Parts Room, Office Area, and Shopfloor. Place a fresh VehicleCare seal on each lock. Write <strong>date and time</strong> on each seal before exiting.</p></div></div>
+  </div>
+  <div class="alert as"><div><strong>Before leaving:</strong> Security Guard must hand over all keys to the next shift guard. Log handover in the Security Guard Shift Change Register.</div></div>
+  <div class="pfooter"><span><span class="fc">VehicleCare SOP</span> · Module 08 · Daily Workshop Closing</span><span class="fu">www.vehiclecare.in</span></div>
+</div>
+
+<!-- ══════════════ M9 DOCUMENTS ══════════════ -->
+<div class="page">
+  <div class="mod-hdr">
+    <div class="mod-hdr-l"><div class="mtag">Module 09</div><h1>Documents &amp; Records Reference</h1><p>Quick reference for all documents used across VehicleCare workshop operations.</p></div>
+    <div class="mod-hdr-r"><span class="vc-small">VehicleCare SOP</span><br>Version 1.0 · 2024<br><span class="vc-url">www.vehiclecare.in</span></div>
+  </div>
+  <table class="doc-table">
+    <thead><tr><th>Document Name</th><th>Purpose</th><th>Module</th><th>Reference No.</th></tr></thead>
+    <tbody>
+      <tr><td><strong>VDR — Vehicle Diagnostic Report</strong></td><td>Captures complaints, inspection findings &amp; customer approval</td><td>M4, M5, M6</td><td>VC/OUT/OPR/VDR</td></tr>
+      <tr><td><strong>Standard Meet &amp; Greet Script</strong></td><td>Standardised greeting script for CRO and SA</td><td>M3, M4</td><td>VC/OUT/OPR/MGS</td></tr>
+      <tr><td><strong>Appointment Board</strong></td><td>Manage and track appointment customer walk-ins</td><td>M3</td><td>VC/OUT/OPR/AB</td></tr>
+      <tr><td><strong>Vehicle In-Out Register</strong></td><td>Log vehicle entry, exit details, and KM readings</td><td>M3, M5, M6</td><td>VC/OUT/OPR/VIO</td></tr>
+      <tr><td><strong>Road Test Register</strong></td><td>Track vehicles going out for road test</td><td>M4, M5</td><td>VC/OUT/OPR/RTR</td></tr>
+      <tr><td><strong>SA System Manual</strong></td><td>Step-by-step system process guide for Service Advisors</td><td>M4, M5, M6</td><td>VC/OUT/OPR/SA-MAN</td></tr>
+      <tr><td><strong>Accounts System Manual</strong></td><td>Step-by-step system guide for Accountants</td><td>M6, M7</td><td>VC/OUT/ACC/P-MAN</td></tr>
+      <tr><td><strong>SCM System Manual</strong></td><td>System guide for Spare Parts team</td><td>M5</td><td>VC/OUT/SCM/SAM-MAN</td></tr>
+      <tr><td><strong>Labour Tracking Sheet</strong></td><td>Track all mechanical labour performed on vehicle</td><td>M5, M6</td><td>VC/OUT/OPR/LTS</td></tr>
+      <tr><td><strong>MRN — Material Requisition Note</strong></td><td>Raise spare parts request</td><td>M5, M6</td><td>VC/OUT/SCM/MRN</td></tr>
+      <tr><td><strong>Quality Register</strong></td><td>Track repeat jobs and technician rework</td><td>M5</td><td>VC/OUT/OPR/QR</td></tr>
+      <tr><td><strong>Works Manager Checklist</strong></td><td>Verify billing and process compliance</td><td>M5, M6</td><td>VC/OUT/OPR/WMC</td></tr>
+      <tr><td><strong>Service Management Board (VSB)</strong></td><td>Real-time vehicle status across all workshop stages</td><td>M5</td><td>VC/OUT/OPR/VSB</td></tr>
+      <tr><td><strong>Satisfaction Voucher / Note</strong></td><td>Customer sign-off confirming repair satisfaction</td><td>M7</td><td>VC/OUT/OPR/SN</td></tr>
+      <tr><td><strong>List of Documents (Insurance)</strong></td><td>Checklist of documents for insurance/accidental repairs</td><td>M7</td><td>VC/OUT/OPR/LOD</td></tr>
+      <tr><td><strong>Workshop Opening Checklist</strong></td><td>Pre-opening verification for all areas</td><td>M2</td><td>VC/OUT/OPR/WOC</td></tr>
+      <tr><td><strong>Workshop Closing Checklist</strong></td><td>End-of-day verification for all areas</td><td>M8</td><td>VC/OUT/OPR/WCC</td></tr>
+      <tr><td><strong>Key Register &amp; Key Management Checklist</strong></td><td>Track issue and retrieval of all workshop keys</td><td>M2, M8</td><td>VC/OUT/OPR/KR</td></tr>
+      <tr><td><strong>Workshop Log Book</strong></td><td>Log all incidents and important communications</td><td>M2, M8</td><td>VC/OUT/OPR/WLB</td></tr>
+      <tr><td><strong>Power Consumption Register</strong></td><td>Track electricity, water, and diesel readings daily</td><td>M2, M8</td><td>VC/OUT/OPR/PCR</td></tr>
+      <tr><td><strong>Housekeeping Schedule &amp; Washroom Checklist</strong></td><td>Daily housekeeping activity schedule and checkpoints</td><td>M2, M8</td><td>VC/OUT/OPR/HS</td></tr>
+      <tr><td><strong>OSL Vendor Acknowledgement Form</strong></td><td>Acknowledge and document outsourced repair work</td><td>M5</td><td>VC/OUT/OPR/OVA</td></tr>
+      <tr><td><strong>Outsourced Activity Table</strong></td><td>List of all activities eligible for outsourcing</td><td>M5</td><td>VC/OUT/OPR/OAT</td></tr>
+      <tr><td><strong>Security Guard Shift Change Register</strong></td><td>Log security guard handover at every shift change</td><td>M2, M8</td><td>VC/OUT/OPR/SGR</td></tr>
+    </tbody>
+  </table>
+  <div class="alert as" style="margin-top:10px"><div><strong>Storage:</strong> All VehicleCare documents are available on the VehicleCare Partner Portal. Physical copies must be filed at the workshop and retained for a minimum of 1 year for audit purposes.</div></div>
+  <div class="pfooter"><span><span class="fc">VehicleCare SOP</span> · Module 09 · Documents &amp; Records Reference</span><span class="fu">www.vehiclecare.in</span></div>
+</div>
+
+</div><!-- /pages-wrap -->
+</div><!-- /view-all -->
+
+<!-- Individual module views — content cloned by JS -->
+<div id="view-m1" class="view"><div class="pages-wrap"><div class="page mod-page"></div></div></div>
+<div id="view-m2" class="view"><div class="pages-wrap"><div class="page mod-page"></div></div></div>
+<div id="view-m3" class="view"><div class="pages-wrap"><div class="page mod-page"></div></div></div>
+<div id="view-m4" class="view"><div class="pages-wrap"><div class="page mod-page"></div></div></div>
+<div id="view-m5" class="view"><div class="pages-wrap"><div class="page mod-page"></div></div></div>
+<div id="view-m6" class="view"><div class="pages-wrap"><div class="page mod-page"></div></div></div>
+<div id="view-m7" class="view"><div class="pages-wrap"><div class="page mod-page"></div></div></div>
+<div id="view-m8" class="view"><div class="pages-wrap"><div class="page mod-page"></div></div></div>
+<div id="view-m9" class="view"><div class="pages-wrap"><div class="page mod-page"></div></div></div>
+
+<script>
+const labels={
+  all:'Consolidated — All Modules (Cover + 9 pages)',
+  m1:'Module 01 · Workshop Overview & Key Roles',
+  m2:'Module 02 · Daily Workshop Opening',
+  m3:'Module 03 · Customer Reception & Greeting',
+  m4:'Module 04 · Job Card Opening',
+  m5:'Module 05 · Repair, Final Inspection & Washing',
+  m6:'Module 06 · Customer Billing & Vehicle Delivery',
+  m7:'Module 07 · Accidental Repair Process',
+  m8:'Module 08 · Daily Workshop Closing',
+  m9:'Module 09 · Documents & Records Reference'
+};
+
+// Clone each module page into its individual view
+const allPages = document.querySelectorAll('#view-all .page');
+['m1','m2','m3','m4','m5','m6','m7','m8','m9'].forEach((id, i) => {
+  const target = document.querySelector('#view-' + id + ' .mod-page');
+  if (target && allPages[i + 1]) target.innerHTML = allPages[i + 1].innerHTML;
+});
+
+function switchView(id, btn) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('view-' + id).classList.add('active');
+  btn.classList.add('active');
+  document.getElementById('print-label').textContent = 'Printing: ' + labels[id];
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function showHelp() {
+  alert(
+    'To save as PDF:\n\n' +
+    '1. Click "Print / Save as PDF"\n' +
+    '2. Set Destination → "Save as PDF"\n' +
+    '3. Set Margins → "None" or "Minimum"\n' +
+    '4. Enable "Background graphics" so colours print correctly\n' +
+    '5. Click Save\n\n' +
+    'To save individual module PDFs:\n' +
+    '→ Click each module tab first, then print.'
+  );
+}
+</script>
+</body>
+</html>
